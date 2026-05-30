@@ -8,7 +8,7 @@ admin.initializeApp()
 export const setUserClaims = onCall(async (request) => {
   const caller = request.auth
   if (!caller) throw new HttpsError('unauthenticated', 'Login requerido')
-  const callerRole = caller.token.role
+  const callerRole = caller.token.user_role
   const callerAcademy = caller.token.academy_id
 
   const { uid, academyId, role } = request.data
@@ -23,7 +23,8 @@ export const setUserClaims = onCall(async (request) => {
     throw new HttpsError('permission-denied', 'No autorizado')
 
   await admin.auth().setCustomUserClaims(uid, {
-    role,
+    role: 'authenticated',               // rol Postgres para PostgREST
+    user_role: role,                     // rol de la app (lo lee RLS)
     academy_id: role === 'superadmin' ? null : academyId,
   })
   return { ok: true }

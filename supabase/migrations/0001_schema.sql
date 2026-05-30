@@ -1,5 +1,5 @@
 -- ACADEMIES
-create table academies (
+create table if not exists academies (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   slug text not null unique,
@@ -17,7 +17,7 @@ create table academies (
   updated_at timestamptz not null default now()
 );
 
-create table users (
+create table if not exists users (
   id uuid primary key,
   academy_id uuid references academies(id) on delete cascade,
   email text not null,
@@ -28,7 +28,7 @@ create table users (
   updated_at timestamptz not null default now()
 );
 
-create table school_years (
+create table if not exists school_years (
   id uuid primary key default gen_random_uuid(),
   academy_id uuid not null references academies(id) on delete cascade,
   name text not null,
@@ -36,10 +36,10 @@ create table school_years (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create unique index school_years_one_active_per_academy
+create unique index if not exists school_years_one_active_per_academy
   on school_years(academy_id) where status = 'active';
 
-create table groups (
+create table if not exists groups (
   id uuid primary key default gen_random_uuid(),
   academy_id uuid not null references academies(id) on delete cascade,
   school_year_id uuid not null references school_years(id) on delete cascade,
@@ -53,7 +53,7 @@ create table groups (
   updated_at timestamptz not null default now()
 );
 
-create table students (
+create table if not exists students (
   id uuid primary key default gen_random_uuid(),
   academy_id uuid not null references academies(id) on delete cascade,
   group_id uuid references groups(id) on delete set null,
@@ -66,7 +66,7 @@ create table students (
   updated_at timestamptz not null default now()
 );
 
-create table evaluations (
+create table if not exists evaluations (
   id uuid primary key default gen_random_uuid(),
   student_id uuid not null references students(id) on delete cascade,
   group_id uuid not null references groups(id) on delete cascade,
@@ -80,7 +80,7 @@ create table evaluations (
   unique (student_id, school_year_id, trimester)
 );
 
-create table reports (
+create table if not exists reports (
   id uuid primary key default gen_random_uuid(),
   evaluation_id uuid not null unique references evaluations(id) on delete cascade,
   student_id uuid not null references students(id) on delete cascade,
@@ -97,7 +97,7 @@ create table reports (
   updated_at timestamptz not null default now()
 );
 
-create table group_reports (
+create table if not exists group_reports (
   id uuid primary key default gen_random_uuid(),
   group_id uuid not null references groups(id) on delete cascade,
   school_year_id uuid not null references school_years(id) on delete cascade,

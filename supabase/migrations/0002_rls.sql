@@ -1,6 +1,8 @@
 create or replace function auth_role() returns text
 language sql stable as $$
-  select coalesce(current_setting('request.jwt.claims', true)::jsonb ->> 'role', 'anon')
+  -- OJO: el claim 'role' es reservado por PostgREST (= rol Postgres). El rol de la app
+  -- viaja en 'user_role' para no colisionar.
+  select coalesce(current_setting('request.jwt.claims', true)::jsonb ->> 'user_role', 'anon')
 $$;
 
 create or replace function auth_academy_id() returns uuid

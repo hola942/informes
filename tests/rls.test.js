@@ -15,7 +15,7 @@ beforeAll(async () => {
 describe('RLS aislamiento por academia', () => {
   it('un admin de A solo ve la academia A', async () => {
     const rows = await withClaims(
-      { sub: ADMIN_A, role: 'admin', academy_id: A },
+      { sub: ADMIN_A, user_role: 'admin', academy_id: A },
       async (client) => (await client.query('select id from academies')).rows,
     )
     expect(rows).toHaveLength(1)
@@ -24,7 +24,7 @@ describe('RLS aislamiento por academia', () => {
 
   it('un superadmin ve ambas', async () => {
     const rows = await withClaims(
-      { sub: 'super', role: 'superadmin' },
+      { sub: 'super', user_role: 'superadmin' },
       async (client) => (await client.query('select id from academies')).rows,
     )
     expect(rows).toHaveLength(2)

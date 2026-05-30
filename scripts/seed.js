@@ -19,12 +19,14 @@ async function ensureUser(uid, email, password) {
 }
 
 async function main() {
+  // role:'authenticated' = rol Postgres que usa PostgREST (RLS aplica).
+  // user_role = rol de la app (lo lee auth_role() en RLS).
   const superU = await ensureUser(SUPER_UID, 'cto@brandyand.co', 'password123')
-  await admin.auth().setCustomUserClaims(superU.uid, { role: 'superadmin', academy_id: null })
+  await admin.auth().setCustomUserClaims(superU.uid, { role: 'authenticated', user_role: 'superadmin', academy_id: null })
   const adminA = await ensureUser(ADMIN_A_UID, 'admin-a@demo.com', 'password123')
-  await admin.auth().setCustomUserClaims(adminA.uid, { role: 'admin', academy_id: ACADEMY_A })
+  await admin.auth().setCustomUserClaims(adminA.uid, { role: 'authenticated', user_role: 'admin', academy_id: ACADEMY_A })
   const adminB = await ensureUser(ADMIN_B_UID, 'admin-b@demo.com', 'password123')
-  await admin.auth().setCustomUserClaims(adminB.uid, { role: 'admin', academy_id: ACADEMY_B })
+  await admin.auth().setCustomUserClaims(adminB.uid, { role: 'authenticated', user_role: 'admin', academy_id: ACADEMY_B })
 
   const c = new pg.Client({ connectionString: process.env.SUPABASE_DB_URL }); await c.connect()
   await c.query('truncate academies cascade')
