@@ -9,7 +9,9 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "db:apply": "node scripts/apply-migrations.mjs",
-    "test": "vitest run"
+    "seed": "node scripts/seed.js",
+    "test": "vitest run tests/rls.test.js",
+    "test:bridge": "vitest run tests/bridge.test.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.106.2",
