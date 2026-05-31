@@ -29,3 +29,41 @@ export const setUserClaims = onCall(async (request) => {
   })
   return { ok: true }
 })
+
+// Alta de profe (solo admin). Crea el Auth user (si no existe) y le fija claims de teacher.
+export const createTeacher = onCall(async (request) => {
+  const caller = request.auth
+  if (!caller) throw new HttpsError('unauthenticated', 'Login requerido')
+  if (caller.token.user_role !== 'admin') throw new HttpsError('permission-denied', 'Solo admin')
+  const academyId = caller.token.academy_id
+  if (!academyId) throw new HttpsError('failed-precondition', 'Admin sin academia')
+  const { email, fullName } = request.data || {}
+  if (!email) throw new HttpsError('invalid-argument', 'email requerido')
+
+  let user
+  try {
+    user = await admin.auth().getUserByEmail(email)
+  } catch {
+    user = await admin.auth().createUser({ email, displayName: fullName || undefined })
+  }
+  await admin.auth().setCustomUserClaims(user.uid, {
+    role: 'authenticated',
+    user_role: 'teacher',
+    academy_id: academyId,
+  })
+  return { uid: user.uid }
+})
+
+// Activa/desactiva el login de un profe (solo admin de su misma academia).
+export const setTeacherActive = onCall(async (request) => {
+  const caller = request.auth
+  if (!caller) throw new HttpsError('unauthenticated', 'Login requerido')
+  if (caller.token.user_role !== 'admin') throw new HttpsError('permission-denied', 'Solo admin')
+  const { uid, active } = request.data || {}
+  if (!uid || typeof active !== 'boolean') throw new HttpsError('invalid-argument', 'uid y active requeridos')
+  const target = await admin.auth().getUser(uid)
+  if ((target.customClaims || {}).academy_id !== caller.token.academy_id)
+    throw new HttpsError('permission-denied', 'Profe de otra academia')
+  await admin.auth().updateUser(uid, { disabled: !active })
+  return { ok: true }
+})
