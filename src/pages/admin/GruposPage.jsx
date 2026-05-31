@@ -3,6 +3,7 @@ import { useAuth } from '../../context/AuthContext'
 import { getActiveSchoolYear } from '../../lib/schoolYears'
 import { listGroups, createGroup, updateGroup, deleteGroup } from '../../lib/groups'
 import { EVALUATION_CATALOG } from '../../data/evaluationCatalog'
+import { listTeachers } from '../../lib/teachers'
 import DataTable from '../../components/ui/DataTable'
 import Modal from '../../components/ui/Modal'
 
@@ -13,7 +14,7 @@ const AGE_BANDS = [
   { value: 'adultos', label: 'Adultos' },
 ]
 
-const emptyForm = { name: '', level_label: '', book: '', age_band: '', evaluation_fields: [] }
+const emptyForm = { name: '', level_label: '', book: '', age_band: '', teacher_id: '', evaluation_fields: [] }
 
 export default function GruposPage() {
   const { claims } = useAuth()
@@ -21,18 +22,20 @@ export default function GruposPage() {
   const [groups, setGroups] = useState([])
   const [editing, setEditing] = useState(null) // null | {} (nuevo) | group (editar)
   const [form, setForm] = useState(emptyForm)
+  const [teachers, setTeachers] = useState([])
 
   async function reload() {
     if (!claims?.academyId) return
     const y = await getActiveSchoolYear(claims.academyId)
     setYear(y)
     setGroups(y ? await listGroups(y.id) : [])
+    setTeachers(await listTeachers(claims.academyId))
   }
   useEffect(() => { reload() }, [claims?.academyId])
 
   function openNew() { setForm(emptyForm); setEditing({}) }
   function openEdit(g) {
-    setForm({ name: g.name, level_label: g.level_label || '', book: g.book || '', age_band: g.age_band || '', evaluation_fields: g.evaluation_fields || [] })
+    setForm({ name: g.name, level_label: g.level_label || '', book: g.book || '', age_band: g.age_band || '', teacher_id: g.teacher_id || '', evaluation_fields: g.evaluation_fields || [] })
     setEditing(g)
   }
 
@@ -54,12 +57,12 @@ export default function GruposPage() {
   async function onSave(e) {
     e.preventDefault()
     if (editing.id) {
-      await updateGroup(editing.id, { name: form.name, level_label: form.level_label, book: form.book, age_band: form.age_band || null, evaluation_fields: form.evaluation_fields })
+      await updateGroup(editing.id, { name: form.name, level_label: form.level_label, book: form.book, age_band: form.age_band || null, teacher_id: form.teacher_id || null, evaluation_fields: form.evaluation_fields })
     } else {
       await createGroup({
         academy_id: claims.academyId, school_year_id: year.id,
         name: form.name, level_label: form.level_label || null, book: form.book || null,
-        age_band: form.age_band || null, evaluation_fields: form.evaluation_fields,
+        age_band: form.age_band || null, teacher_id: form.teacher_id || null, evaluation_fields: form.evaluation_fields,
       })
     }
     setEditing(null); reload()
@@ -109,6 +112,14 @@ export default function GruposPage() {
                 className="w-full rounded-lg bg-[var(--color-surface-2)] px-3 py-2 outline-none">
                 <option value="">(selecciona etapa)</option>
                 {AGE_BANDS.map((b) => <option key={b.value} value={b.value}>{b.label}</option>)}
+              </select>
+            </label>
+            <label className="block">
+              <span className="mb-1 block text-sm text-[var(--color-muted)]">Profe</span>
+              <select value={form.teacher_id} onChange={(e) => setForm({ ...form, teacher_id: e.target.value })}
+                className="w-full rounded-lg bg-[var(--color-surface-2)] px-3 py-2 outline-none">
+                <option value="">(sin asignar)</option>
+                {teachers.filter((t) => t.is_active).map((t) => <option key={t.id} value={t.id}>{t.full_name}</option>)}
               </select>
             </label>
             <div>
