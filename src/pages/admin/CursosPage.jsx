@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import { listSchoolYears, createSchoolYear, activateSchoolYear, closeSchoolYear } from '../../lib/schoolYears'
+import { currentAcademicYear, nextAcademicYear } from '../../lib/academicYear'
 import DataTable from '../../components/ui/DataTable'
 import Modal from '../../components/ui/Modal'
 
@@ -21,11 +22,21 @@ export default function CursosPage() {
     setName(''); setModal(false); reload()
   }
 
+  function openNew() { setName(currentAcademicYear()); setModal(true) }
+
+  // Cierra el curso activo y crea+activa el siguiente automáticamente.
+  async function closeAndOpenNext(active) {
+    await closeSchoolYear(active.id)
+    const created = await createSchoolYear(claims.academyId, nextAcademicYear(active.name))
+    await activateSchoolYear(created.id)
+    reload()
+  }
+
   return (
     <div className="p-8">
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Cursos escolares</h1>
-        <button onClick={() => setModal(true)}
+        <button onClick={openNew}
           className="rounded-lg bg-[var(--color-primary)] px-4 py-2 font-medium text-black">Nuevo curso</button>
       </div>
 
@@ -39,8 +50,8 @@ export default function CursosPage() {
         rows={years}
         empty="Aún no hay cursos. Crea el primero."
         actions={(r) => r.status === 'active'
-          ? <button onClick={async () => { await closeSchoolYear(r.id); reload() }}
-              className="text-[var(--color-muted)] hover:text-white">Cerrar</button>
+          ? <button onClick={async () => { if (confirm(`¿Cerrar ${r.name} y abrir ${nextAcademicYear(r.name)}?`)) closeAndOpenNext(r) }}
+              className="text-[var(--color-primary)]">Cerrar y abrir siguiente</button>
           : <button onClick={async () => { await activateSchoolYear(r.id); reload() }}
               className="text-[var(--color-primary)]">Activar</button>}
       />

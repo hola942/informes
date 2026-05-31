@@ -5,8 +5,8 @@ const ITEMS = [
   { to: '/mis-grupos', label: 'Mis grupos', roles: ['teacher'] },
   { to: '/cursos', label: 'Cursos', roles: ['admin', 'superadmin'] },
   { to: '/grupos', label: 'Grupos', roles: ['admin', 'superadmin'] },
+  { to: '/profes', label: 'Profesores', roles: ['admin', 'superadmin'] },
   { to: '/alumnos', label: 'Alumnos', roles: ['admin', 'superadmin', 'teacher'] },
-  { to: '/profes', label: 'Profes', roles: ['admin', 'superadmin'] },
   { to: '/configuracion', label: 'Configuración', roles: ['admin', 'superadmin'] },
 ]
 
