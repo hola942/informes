@@ -2,6 +2,9 @@ import { NavLink } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 
 const ITEMS = [
+  { to: '/cursos', label: 'Cursos', roles: ['admin', 'superadmin'] },
+  { to: '/grupos', label: 'Grupos', roles: ['admin', 'superadmin'] },
+  { to: '/alumnos', label: 'Alumnos', roles: ['admin', 'superadmin'] },
   { to: '/configuracion', label: 'Configuración', roles: ['admin', 'superadmin'] },
 ]
 
