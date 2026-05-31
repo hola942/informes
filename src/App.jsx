@@ -7,6 +7,8 @@ import ConfiguracionPage from './pages/admin/ConfiguracionPage'
 import CursosPage from './pages/admin/CursosPage'
 import GruposPage from './pages/admin/GruposPage'
 import AlumnosPage from './pages/admin/AlumnosPage'
+import ProfesPage from './pages/admin/ProfesPage'
+import MisGruposPage from './pages/teacher/MisGruposPage'
 
 export default function App() {
   const { user, claims, loading } = useAuth()
@@ -26,7 +28,13 @@ export default function App() {
           <ProtectedRoute allow={['admin', 'superadmin']}><GruposPage /></ProtectedRoute>
         } />
         <Route path="alumnos" element={
-          <ProtectedRoute allow={['admin', 'superadmin']}><AlumnosPage /></ProtectedRoute>
+          <ProtectedRoute allow={['admin', 'superadmin', 'teacher']}><AlumnosPage /></ProtectedRoute>
+        } />
+        <Route path="profes" element={
+          <ProtectedRoute allow={['admin', 'superadmin']}><ProfesPage /></ProtectedRoute>
+        } />
+        <Route path="mis-grupos" element={
+          <ProtectedRoute allow={['teacher']}><MisGruposPage /></ProtectedRoute>
         } />
       </Route>
     </Routes>
@@ -35,5 +43,6 @@ export default function App() {
 
 function HomeRedirect({ role }) {
   if (role === 'admin' || role === 'superadmin') return <Navigate to="/configuracion" replace />
-  return <div className="p-8">Bienvenido. (Pantallas de profe en Fase 2.)</div>
+  if (role === 'teacher') return <Navigate to="/mis-grupos" replace />
+  return <div className="p-8">Bienvenido.</div>
 }
