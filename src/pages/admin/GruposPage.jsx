@@ -3,11 +3,17 @@ import { useAuth } from '../../context/AuthContext'
 import { getActiveSchoolYear } from '../../lib/schoolYears'
 import { listGroups, createGroup, updateGroup, deleteGroup } from '../../lib/groups'
 import { EVALUATION_CATALOG } from '../../data/evaluationCatalog'
-import { deriveProfile } from '../../lib/evaluationProfile'
 import DataTable from '../../components/ui/DataTable'
 import Modal from '../../components/ui/Modal'
 
-const emptyForm = { name: '', level_label: '', book: '', evaluation_fields: [] }
+const AGE_BANDS = [
+  { value: 'infantil', label: 'Infantil' },
+  { value: 'primaria', label: 'Primaria' },
+  { value: 'secundaria', label: 'Secundaria / Teens' },
+  { value: 'adultos', label: 'Adultos' },
+]
+
+const emptyForm = { name: '', level_label: '', book: '', age_band: '', evaluation_fields: [] }
 
 export default function GruposPage() {
   const { claims } = useAuth()
@@ -26,7 +32,7 @@ export default function GruposPage() {
 
   function openNew() { setForm(emptyForm); setEditing({}) }
   function openEdit(g) {
-    setForm({ name: g.name, level_label: g.level_label || '', book: g.book || '', evaluation_fields: g.evaluation_fields || [] })
+    setForm({ name: g.name, level_label: g.level_label || '', book: g.book || '', age_band: g.age_band || '', evaluation_fields: g.evaluation_fields || [] })
     setEditing(g)
   }
 
@@ -48,12 +54,12 @@ export default function GruposPage() {
   async function onSave(e) {
     e.preventDefault()
     if (editing.id) {
-      await updateGroup(editing.id, { name: form.name, level_label: form.level_label, book: form.book, evaluation_fields: form.evaluation_fields })
+      await updateGroup(editing.id, { name: form.name, level_label: form.level_label, book: form.book, age_band: form.age_band || null, evaluation_fields: form.evaluation_fields })
     } else {
       await createGroup({
         academy_id: claims.academyId, school_year_id: year.id,
         name: form.name, level_label: form.level_label || null, book: form.book || null,
-        evaluation_fields: form.evaluation_fields,
+        age_band: form.age_band || null, evaluation_fields: form.evaluation_fields,
       })
     }
     setEditing(null); reload()
@@ -72,7 +78,7 @@ export default function GruposPage() {
         columns={[
           { key: 'name', label: 'Grupo' },
           { key: 'level_label', label: 'Nivel' },
-          { key: 'profile', label: 'Perfil', render: (r) => deriveProfile(r.evaluation_fields) === 'con_examenes' ? 'Con exámenes' : 'Infantil' },
+          { key: 'age_band', label: 'Etapa', render: (r) => AGE_BANDS.find((b) => b.value === r.age_band)?.label || '—' },
           { key: 'fields', label: 'Criterios', render: (r) => (r.evaluation_fields || []).length },
         ]}
         rows={groups}
@@ -97,6 +103,14 @@ export default function GruposPage() {
               <input value={form.book} onChange={(e) => setForm({ ...form, book: e.target.value })} placeholder="Libro (opcional)"
                 className="flex-1 rounded-lg bg-[var(--color-surface-2)] px-3 py-2 outline-none" />
             </div>
+            <label className="block">
+              <span className="mb-1 block text-sm text-[var(--color-muted)]">Etapa (la edad influye en cómo evalúa la IA)</span>
+              <select value={form.age_band} onChange={(e) => setForm({ ...form, age_band: e.target.value })}
+                className="w-full rounded-lg bg-[var(--color-surface-2)] px-3 py-2 outline-none">
+                <option value="">(selecciona etapa)</option>
+                {AGE_BANDS.map((b) => <option key={b.value} value={b.value}>{b.label}</option>)}
+              </select>
+            </label>
             <div>
               <p className="mb-2 text-sm text-[var(--color-muted)]">Criterios de evaluación (marca los que use el grupo):</p>
               <div className="grid grid-cols-2 gap-1">
@@ -111,7 +125,21 @@ export default function GruposPage() {
                 })}
               </div>
               <button type="button" onClick={addCustom} className="mt-2 text-sm text-[var(--color-primary)]">+ Añadir criterio propio</button>
-              <p className="mt-2 text-xs text-[var(--color-muted)]">Perfil: {deriveProfile(form.evaluation_fields) === 'con_examenes' ? 'Con exámenes' : 'Infantil'}</p>
+              {form.evaluation_fields.length > 0 && (
+                <div className="mt-3">
+                  <p className="mb-1 text-xs text-[var(--color-muted)]">Criterios activos ({form.evaluation_fields.length}):</p>
+                  <div className="flex flex-wrap gap-2">
+                    {form.evaluation_fields.map((f) => (
+                      <span key={f.key} className="flex items-center gap-1 rounded-full bg-[var(--color-surface-2)] px-3 py-1 text-xs">
+                        {f.label}
+                        <button type="button"
+                          onClick={() => setForm((s) => ({ ...s, evaluation_fields: s.evaluation_fields.filter((x) => x.key !== f.key) }))}
+                          className="text-[var(--color-muted)] hover:text-red-400">✕</button>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
             <button className="rounded-lg bg-[var(--color-primary)] px-4 py-2 font-medium text-black">Guardar</button>
           </form>
