@@ -1,4 +1,5 @@
 import { onCall, HttpsError } from 'firebase-functions/v2/https'
+import { randomUUID } from 'node:crypto'
 import admin from 'firebase-admin'
 admin.initializeApp()
 
@@ -44,7 +45,8 @@ export const createTeacher = onCall(async (request) => {
   try {
     user = await admin.auth().getUserByEmail(email)
   } catch {
-    user = await admin.auth().createUser({ email, displayName: fullName || undefined })
+    // uid = UUID explícito para que case con users.id (tipo uuid en Postgres).
+    user = await admin.auth().createUser({ uid: randomUUID(), email, displayName: fullName || undefined })
   }
   await admin.auth().setCustomUserClaims(user.uid, {
     role: 'authenticated',
