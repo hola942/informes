@@ -9,6 +9,7 @@ import GruposPage from './pages/admin/GruposPage'
 import AlumnosPage from './pages/admin/AlumnosPage'
 import ProfesPage from './pages/admin/ProfesPage'
 import MisGruposPage from './pages/teacher/MisGruposPage'
+import EvaluacionesPage from './pages/EvaluacionesPage'
 import GrupoEvaluacionPage from './pages/GrupoEvaluacionPage'
 import EvaluacionAlumnoPage from './pages/EvaluacionAlumnoPage'
 
@@ -37,6 +38,9 @@ export default function App() {
         } />
         <Route path="mis-grupos" element={
           <ProtectedRoute allow={['teacher']}><MisGruposPage /></ProtectedRoute>
+        } />
+        <Route path="evaluaciones" element={
+          <ProtectedRoute allow={['admin', 'superadmin', 'teacher']}><EvaluacionesPage /></ProtectedRoute>
         } />
         <Route path="grupos/:groupId/evaluar" element={
           <ProtectedRoute allow={['admin', 'superadmin', 'teacher']}><GrupoEvaluacionPage /></ProtectedRoute>
