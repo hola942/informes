@@ -52,6 +52,8 @@ describe('RLS / upsert de evaluations', () => {
 
   it('el profe del grupo puede upsert y leer; otro profe no; upsert no duplica', async () => {
     const c = adminConn(); await c.connect()
+    // El profe debe existir en users (FK groups.teacher_id -> users.id)
+    await c.query("insert into users(id,academy_id,email,full_name,role) values ($1,$2,'tok@x.com','Profe OK','teacher') on conflict (id) do nothing", [TEACHER_OK, A])
     const yId = (await c.query("insert into school_years(academy_id,name,status) values ($1,'2099-2100','closed') returning id", [A])).rows[0].id
     const gId = (await c.query("insert into groups(academy_id,school_year_id,name,teacher_id,evaluation_fields) values ($1,$2,'G1',$3,'[]') returning id", [A, yId, TEACHER_OK])).rows[0].id
     const sId = (await c.query("insert into students(academy_id,group_id,first_name) values ($1,$2,'Ana') returning id", [A, gId])).rows[0].id
