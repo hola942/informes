@@ -23,3 +23,9 @@ export async function deleteGroup(id) {
   const { error } = await supabase.from('groups').delete().eq('id', id)
   if (error) throw error
 }
+
+export async function getGroup(id) {
+  const { data, error } = await supabase.from('groups').select('*').eq('id', id).single()
+  if (error) throw error
+  return data
+}

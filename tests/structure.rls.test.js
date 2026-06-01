@@ -45,3 +45,38 @@ describe('RLS de school_years', () => {
     expect(rowsB.find((r) => r.id === id)).toBeUndefined()
   })
 })
+
+describe('RLS / upsert de evaluations', () => {
+  const TEACHER_OK = 'cccccccc-cccc-cccc-cccc-cccccccccccc'
+  const TEACHER_OTHER = 'dddddddd-dddd-dddd-dddd-dddddddddddd'
+
+  it('el profe del grupo puede upsert y leer; otro profe no; upsert no duplica', async () => {
+    const c = adminConn(); await c.connect()
+    const yId = (await c.query("insert into school_years(academy_id,name,status) values ($1,'2099-2100','closed') returning id", [A])).rows[0].id
+    const gId = (await c.query("insert into groups(academy_id,school_year_id,name,teacher_id,evaluation_fields) values ($1,$2,'G1',$3,'[]') returning id", [A, yId, TEACHER_OK])).rows[0].id
+    const sId = (await c.query("insert into students(academy_id,group_id,first_name) values ($1,$2,'Ana') returning id", [A, gId])).rows[0].id
+    await c.end()
+
+    await withClaims({ sub: TEACHER_OK, user_role: 'teacher', academy_id: A }, async (cl) => {
+      await cl.query(
+        `insert into evaluations(student_id,group_id,school_year_id,trimester,teacher_comments,is_complete)
+         values ($1,$2,$3,1,'hola',true)
+         on conflict (student_id,school_year_id,trimester)
+         do update set teacher_comments=excluded.teacher_comments, is_complete=excluded.is_complete`,
+        [sId, gId, yId])
+    })
+
+    const cc = adminConn(); await cc.connect()
+    const n = (await cc.query('select count(*)::int n from evaluations where student_id=$1', [sId])).rows[0].n
+    await cc.end()
+    expect(n).toBe(1)
+
+    const seen = await withClaims({ sub: TEACHER_OK, user_role: 'teacher', academy_id: A }, async (cl) =>
+      (await cl.query('select id from evaluations where student_id=$1', [sId])).rows)
+    expect(seen).toHaveLength(1)
+
+    const other = await withClaims({ sub: TEACHER_OTHER, user_role: 'teacher', academy_id: A }, async (cl) =>
+      (await cl.query('select id from evaluations where student_id=$1', [sId])).rows)
+    expect(other).toHaveLength(0)
+  })
+})

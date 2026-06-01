@@ -36,3 +36,9 @@ export async function bulkInsertStudents(rows) {
   if (error) throw error
   return data
 }
+
+export async function getStudent(id) {
+  const { data, error } = await supabase.from('students').select('*').eq('id', id).single()
+  if (error) throw error
+  return data
+}
