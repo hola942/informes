@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { getActiveSchoolYear } from '../../lib/schoolYears'
 import { listGroups, createGroup, updateGroup, deleteGroup } from '../../lib/groups'
@@ -18,6 +19,7 @@ const emptyForm = { name: '', level_label: '', book: '', age_band: '', teacher_i
 
 export default function GruposPage() {
   const { claims } = useAuth()
+  const navigate = useNavigate()
   const [year, setYear] = useState(null)
   const [groups, setGroups] = useState([])
   const [editing, setEditing] = useState(null) // null | {} (nuevo) | group (editar)
@@ -88,6 +90,7 @@ export default function GruposPage() {
         empty="Aún no hay grupos en este curso."
         actions={(r) => (
           <span className="flex justify-end gap-3">
+            <button onClick={() => navigate(`/grupos/${r.id}/evaluar`)} className="cursor-pointer font-medium text-[var(--color-primary)]">Evaluar</button>
             <button onClick={() => openEdit(r)} className="text-[var(--color-primary)]">Editar</button>
             <button onClick={async () => { if (confirm('¿Borrar grupo?')) { await deleteGroup(r.id); reload() } }}
               className="text-[var(--color-muted)] hover:text-red-400">Borrar</button>

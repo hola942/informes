@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { getActiveSchoolYear } from '../../lib/schoolYears'
 import { listGroups } from '../../lib/groups'
@@ -8,6 +9,7 @@ const BANDS = { infantil: 'Infantil', primaria: 'Primaria', secundaria: 'Secunda
 
 export default function MisGruposPage() {
   const { claims } = useAuth()
+  const navigate = useNavigate()
   const [year, setYear] = useState(null)
   const [groups, setGroups] = useState([])
 
@@ -33,6 +35,10 @@ export default function MisGruposPage() {
         ]}
         rows={groups}
         empty="No tienes grupos asignados en el curso activo."
+        actions={(r) => (
+          <button onClick={() => navigate(`/grupos/${r.id}/evaluar`)}
+            className="cursor-pointer font-medium text-[var(--color-primary)]">Evaluar</button>
+        )}
       />
     </div>
   )
