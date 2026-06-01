@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { getActiveSchoolYear } from '../../lib/schoolYears'
 import { listGroups } from '../../lib/groups'
@@ -11,6 +12,7 @@ const emptyForm = { first_name: '', last_name: '', age: '', parent_email: '', ex
 
 export default function AlumnosPage() {
   const { claims } = useAuth()
+  const navigate = useNavigate()
   const [groups, setGroups] = useState([])
   const [groupId, setGroupId] = useState('')
   const [students, setStudents] = useState([])
@@ -106,6 +108,7 @@ export default function AlumnosPage() {
         empty="No hay alumnos en este grupo."
         actions={(r) => (
           <span className="flex justify-end gap-3">
+            <button onClick={() => navigate(`/grupos/${r.group_id}/alumno/${r.id}`)} className="cursor-pointer font-medium text-[var(--color-primary)]">Evaluar</button>
             <button onClick={() => openEdit(r)} className="cursor-pointer font-medium text-[var(--color-primary)]">Editar</button>
             <button onClick={async () => { if (confirm('¿Borrar alumno?')) { await deleteStudent(r.id); reloadStudents() } }}
               className="cursor-pointer text-[var(--color-muted)] hover:text-red-400">Borrar</button>
