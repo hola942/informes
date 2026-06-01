@@ -75,7 +75,7 @@ export default function AlumnosPage() {
             <input type="file" accept=".csv,text/csv" className="hidden" onChange={onCsv} disabled={!groupId} />
           </label>
           <button onClick={() => setModal(true)} disabled={!groupId}
-            className="rounded-lg bg-[var(--color-primary)] px-4 py-2 font-medium text-black disabled:opacity-50">Nuevo alumno</button>
+            className="btn-primary disabled:opacity-50">Nuevo alumno</button>
         </div>
       </div>
 
@@ -100,9 +100,9 @@ export default function AlumnosPage() {
         <Modal title="Nuevo alumno" onClose={() => setModal(false)}>
           <form onSubmit={onCreate} className="space-y-3">
             <input value={form.first_name} onChange={(e) => setForm({ ...form, first_name: e.target.value })} placeholder="Nombre" required
-              className="w-full rounded-lg bg-[var(--color-surface-2)] px-3 py-2 outline-none" />
+              className="input" />
             <input value={form.last_name} onChange={(e) => setForm({ ...form, last_name: e.target.value })} placeholder="Apellidos"
-              className="w-full rounded-lg bg-[var(--color-surface-2)] px-3 py-2 outline-none" />
+              className="input" />
             <div className="flex gap-3">
               <input value={form.age} onChange={(e) => setForm({ ...form, age: e.target.value })} placeholder="Edad" type="number"
                 className="w-24 rounded-lg bg-[var(--color-surface-2)] px-3 py-2 outline-none" />
@@ -110,8 +110,8 @@ export default function AlumnosPage() {
                 className="flex-1 rounded-lg bg-[var(--color-surface-2)] px-3 py-2 outline-none" />
             </div>
             <input value={form.external_id} onChange={(e) => setForm({ ...form, external_id: e.target.value })} placeholder="Id externo (opcional)"
-              className="w-full rounded-lg bg-[var(--color-surface-2)] px-3 py-2 outline-none" />
-            <button className="rounded-lg bg-[var(--color-primary)] px-4 py-2 font-medium text-black">Crear</button>
+              className="input" />
+            <button className="btn-primary">Crear</button>
           </form>
         </Modal>
       )}

@@ -56,7 +56,7 @@ export default function ProfesPage() {
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Profesores</h1>
         <button onClick={() => { setMsg(null); setNewModal(true) }}
-          className="rounded-lg bg-[var(--color-primary)] px-4 py-2 font-medium text-black">Nuevo profe</button>
+          className="btn-primary">Nuevo profe</button>
       </div>
 
       {msg && <p className="mb-4 text-sm text-[var(--color-muted)]">{msg}</p>}
@@ -84,11 +84,11 @@ export default function ProfesPage() {
         <Modal title="Nuevo profe" onClose={() => setNewModal(false)}>
           <form onSubmit={onCreate} className="space-y-3">
             <input value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} placeholder="Nombre completo" required
-              className="w-full rounded-lg bg-[var(--color-surface-2)] px-3 py-2 outline-none" />
+              className="input" />
             <input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="Email" type="email" required
-              className="w-full rounded-lg bg-[var(--color-surface-2)] px-3 py-2 outline-none" />
+              className="input" />
             <p className="text-xs text-[var(--color-muted)]">Recibirá un email para establecer su contraseña.</p>
-            <button className="rounded-lg bg-[var(--color-primary)] px-4 py-2 font-medium text-black">Crear y enviar invitación</button>
+            <button className="btn-primary">Crear y enviar invitación</button>
           </form>
         </Modal>
       )}
@@ -106,7 +106,7 @@ export default function ProfesPage() {
                 </label>
               ))}
             </div>
-            <button onClick={saveAssign} className="rounded-lg bg-[var(--color-primary)] px-4 py-2 font-medium text-black">Guardar asignación</button>
+            <button onClick={saveAssign} className="btn-primary">Guardar asignación</button>
           </div>
         </Modal>
       )}

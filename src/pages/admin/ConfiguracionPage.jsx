@@ -29,7 +29,7 @@ export default function ConfiguracionPage() {
       <div className="mb-6 flex gap-2">
         {TABS.map((t) => (
           <button key={t} onClick={() => setTab(t)}
-            className={`rounded-lg px-3 py-1.5 text-sm ${tab === t ? 'bg-[var(--color-surface-2)] text-white' : 'text-[var(--color-muted)]'}`}>
+            className={`cursor-pointer rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${tab === t ? 'bg-[var(--color-pastel-lav)] text-[var(--color-primary)]' : 'text-[var(--color-muted)] hover:text-[var(--color-text)]'}`}>
             {t}
           </button>
         ))}
@@ -87,11 +87,11 @@ export default function ConfiguracionPage() {
 
 function Section({ children, onSave, saved }) {
   return (
-    <div className="max-w-lg space-y-4">
+    <div className="card max-w-lg space-y-4 p-6">
       {children}
       <div className="flex items-center gap-3">
         <button onClick={onSave}
-          className="rounded-lg bg-[var(--color-primary)] px-4 py-2 font-medium text-black">Guardar</button>
+          className="btn-primary">Guardar</button>
         {saved && <span className="text-sm text-green-400">Guardado ✓</span>}
       </div>
     </div>
@@ -103,7 +103,7 @@ function Field({ label, value, onChange }) {
     <label className="block">
       <span className="mb-1 block text-sm text-[var(--color-muted)]">{label}</span>
       <input value={value} onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-lg bg-[var(--color-surface-2)] px-3 py-2 outline-none" />
+        className="input" />
     </label>
   )
 }

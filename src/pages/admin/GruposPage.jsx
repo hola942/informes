@@ -74,7 +74,7 @@ export default function GruposPage() {
     <div className="p-8">
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Grupos <span className="text-[var(--color-muted)] text-base">· {year.name}</span></h1>
-        <button onClick={openNew} className="rounded-lg bg-[var(--color-primary)] px-4 py-2 font-medium text-black">Nuevo grupo</button>
+        <button onClick={openNew} className="btn-primary">Nuevo grupo</button>
       </div>
 
       <DataTable
@@ -99,7 +99,7 @@ export default function GruposPage() {
         <Modal title={editing.id ? 'Editar grupo' : 'Nuevo grupo'} onClose={() => setEditing(null)}>
           <form onSubmit={onSave} className="space-y-4">
             <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Nombre del grupo" required
-              className="w-full rounded-lg bg-[var(--color-surface-2)] px-3 py-2 outline-none" />
+              className="input" />
             <div className="flex gap-3">
               <input value={form.level_label} onChange={(e) => setForm({ ...form, level_label: e.target.value })} placeholder="Nivel (A2, Starters…)"
                 className="flex-1 rounded-lg bg-[var(--color-surface-2)] px-3 py-2 outline-none" />
@@ -109,7 +109,7 @@ export default function GruposPage() {
             <label className="block">
               <span className="mb-1 block text-sm text-[var(--color-muted)]">Etapa (la edad influye en cómo evalúa la IA)</span>
               <select value={form.age_band} onChange={(e) => setForm({ ...form, age_band: e.target.value })}
-                className="w-full rounded-lg bg-[var(--color-surface-2)] px-3 py-2 outline-none">
+                className="input">
                 <option value="">(selecciona etapa)</option>
                 {AGE_BANDS.map((b) => <option key={b.value} value={b.value}>{b.label}</option>)}
               </select>
@@ -117,7 +117,7 @@ export default function GruposPage() {
             <label className="block">
               <span className="mb-1 block text-sm text-[var(--color-muted)]">Profe</span>
               <select value={form.teacher_id} onChange={(e) => setForm({ ...form, teacher_id: e.target.value })}
-                className="w-full rounded-lg bg-[var(--color-surface-2)] px-3 py-2 outline-none">
+                className="input">
                 <option value="">(sin asignar)</option>
                 {teachers.filter((t) => t.is_active).map((t) => <option key={t.id} value={t.id}>{t.full_name}</option>)}
               </select>
@@ -152,7 +152,7 @@ export default function GruposPage() {
                 </div>
               )}
             </div>
-            <button className="rounded-lg bg-[var(--color-primary)] px-4 py-2 font-medium text-black">Guardar</button>
+            <button className="btn-primary">Guardar</button>
           </form>
         </Modal>
       )}

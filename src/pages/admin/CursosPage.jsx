@@ -37,7 +37,7 @@ export default function CursosPage() {
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Cursos escolares</h1>
         <button onClick={openNew}
-          className="rounded-lg bg-[var(--color-primary)] px-4 py-2 font-medium text-black">Nuevo curso</button>
+          className="btn-primary">Nuevo curso</button>
       </div>
 
       <DataTable
@@ -60,8 +60,8 @@ export default function CursosPage() {
         <Modal title="Nuevo curso escolar" onClose={() => setModal(false)}>
           <form onSubmit={onCreate} className="space-y-4">
             <input value={name} onChange={(e) => setName(e.target.value)} placeholder="2025-2026" required
-              className="w-full rounded-lg bg-[var(--color-surface-2)] px-3 py-2 outline-none" />
-            <button className="rounded-lg bg-[var(--color-primary)] px-4 py-2 font-medium text-black">Crear</button>
+              className="input" />
+            <button className="btn-primary">Crear</button>
           </form>
         </Modal>
       )}

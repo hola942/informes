@@ -23,11 +23,14 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen grid place-items-center">
       <form onSubmit={onSubmit}
-        className="w-full max-w-sm space-y-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-8">
-        <h1 className="text-xl font-semibold">Informes</h1>
-        <input className="w-full rounded-lg bg-[var(--color-surface-2)] px-3 py-2 outline-none"
+        className="card w-full max-w-sm space-y-4 p-8">
+        <div className="mb-2 flex items-center gap-2">
+          <span className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--color-primary)] font-extrabold text-white">I</span>
+          <h1 className="text-xl font-extrabold tracking-tight">Informes</h1>
+        </div>
+        <input className="input"
           type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
-        <input className="w-full rounded-lg bg-[var(--color-surface-2)] px-3 py-2 outline-none"
+        <input className="input"
           type="password" placeholder="Contraseña" value={password} onChange={(e) => setPassword(e.target.value)} />
         {error && <p className="text-sm text-red-400">{error}</p>}
         <button disabled={busy}
