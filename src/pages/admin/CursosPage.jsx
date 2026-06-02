@@ -4,9 +4,11 @@ import { listSchoolYears, createSchoolYear, activateSchoolYear, closeSchoolYear 
 import { currentAcademicYear, nextAcademicYear } from '../../lib/academicYear'
 import DataTable from '../../components/ui/DataTable'
 import Modal from '../../components/ui/Modal'
+import { useToast } from '../../context/ToastContext'
 
 export default function CursosPage() {
   const { claims } = useAuth()
+  const toast = useToast()
   const [years, setYears] = useState([])
   const [modal, setModal] = useState(false)
   const [name, setName] = useState('')
@@ -18,18 +20,26 @@ export default function CursosPage() {
 
   async function onCreate(e) {
     e.preventDefault()
-    await createSchoolYear(claims.academyId, name)
-    setName(''); setModal(false); reload()
+    try {
+      await createSchoolYear(claims.academyId, name)
+      setName(''); setModal(false); reload(); toast.success('Curso creado')
+    } catch (err) {
+      toast.error(err.message || 'No se pudo crear el curso')
+    }
   }
 
   function openNew() { setName(currentAcademicYear()); setModal(true) }
 
   // Cierra el curso activo y crea+activa el siguiente automáticamente.
   async function closeAndOpenNext(active) {
-    await closeSchoolYear(active.id)
-    const created = await createSchoolYear(claims.academyId, nextAcademicYear(active.name))
-    await activateSchoolYear(created.id)
-    reload()
+    try {
+      await closeSchoolYear(active.id)
+      const created = await createSchoolYear(claims.academyId, nextAcademicYear(active.name))
+      await activateSchoolYear(created.id)
+      reload(); toast.success(`Curso ${created.name} abierto`)
+    } catch (err) {
+      toast.error(err.message || 'No se pudo cambiar de curso')
+    }
   }
 
   return (
@@ -52,7 +62,7 @@ export default function CursosPage() {
         actions={(r) => r.status === 'active'
           ? <button onClick={async () => { if (confirm(`¿Cerrar ${r.name} y abrir ${nextAcademicYear(r.name)}?`)) closeAndOpenNext(r) }}
               className="text-[var(--color-primary)]">Cerrar y abrir siguiente</button>
-          : <button onClick={async () => { await activateSchoolYear(r.id); reload() }}
+          : <button onClick={async () => { try { await activateSchoolYear(r.id); reload(); toast.success('Curso activado') } catch (err) { toast.error(err.message || 'No se pudo activar') } }}
               className="text-[var(--color-primary)]">Activar</button>}
       />
 

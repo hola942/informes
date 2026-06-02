@@ -7,12 +7,14 @@ import { listStudents } from '../lib/students'
 import { listGroupEvaluations } from '../lib/evaluations'
 import { getGroupReport, upsertGroupReportComments } from '../lib/groupReports'
 import { currentTrimester } from '../lib/trimester'
+import { useToast } from '../context/ToastContext'
 import DataTable from '../components/ui/DataTable'
 
 export default function GrupoEvaluacionPage() {
   const { groupId } = useParams()
   const navigate = useNavigate()
   const { claims } = useAuth()
+  const toast = useToast()
   const [group, setGroup] = useState(null)
   const [year, setYear] = useState(null)
   const [trimester, setTrimester] = useState(currentTrimester())
@@ -45,7 +47,9 @@ export default function GrupoEvaluacionPage() {
     setSavingGroup(true)
     try {
       await upsertGroupReportComments({ group_id: groupId, school_year_id: year.id, trimester, teacher_comments: groupComments })
-      setSavedGroup(true)
+      setSavedGroup(true); toast.success('Valoración guardada')
+    } catch (err) {
+      toast.error(err.message || 'No se pudo guardar la valoración')
     } finally {
       setSavingGroup(false)
     }

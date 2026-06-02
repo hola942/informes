@@ -7,6 +7,8 @@ import { EVALUATION_CATALOG } from '../../data/evaluationCatalog'
 import { listTeachers } from '../../lib/teachers'
 import DataTable from '../../components/ui/DataTable'
 import Modal from '../../components/ui/Modal'
+import EmptyState from '../../components/ui/EmptyState'
+import { useToast } from '../../context/ToastContext'
 
 const AGE_BANDS = [
   { value: 'infantil', label: 'Infantil' },
@@ -20,11 +22,14 @@ const emptyForm = { name: '', level_label: '', book: '', age_band: '', teacher_i
 export default function GruposPage() {
   const { claims } = useAuth()
   const navigate = useNavigate()
+  const toast = useToast()
   const [year, setYear] = useState(null)
   const [groups, setGroups] = useState([])
   const [editing, setEditing] = useState(null) // null | {} (nuevo) | group (editar)
   const [form, setForm] = useState(emptyForm)
   const [teachers, setTeachers] = useState([])
+  const [customOpen, setCustomOpen] = useState(false)
+  const [custom, setCustom] = useState({ label: '', type: 'select', options: 'A, B, C' })
 
   async function reload() {
     if (!claims?.academyId) return
@@ -50,27 +55,39 @@ export default function GruposPage() {
     })
   }
   function addCustom() {
-    const label = window.prompt('Nombre del criterio propio:')
-    if (!label) return
-    const key = 'custom_' + label.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\W+/g, '_')
-    setForm((f) => ({ ...f, evaluation_fields: [...f.evaluation_fields, { key, label, type: 'select', options: ['A', 'B', 'C'] }] }))
+    if (!custom.label.trim()) return
+    const key = 'custom_' + custom.label.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\W+/g, '_')
+    const field = { key, label: custom.label.trim(), type: custom.type }
+    if (custom.type === 'select') field.options = custom.options.split(',').map((o) => o.trim()).filter(Boolean)
+    setForm((f) => ({ ...f, evaluation_fields: [...f.evaluation_fields, field] }))
+    setCustom({ label: '', type: 'select', options: 'A, B, C' }); setCustomOpen(false)
   }
 
   async function onSave(e) {
     e.preventDefault()
-    if (editing.id) {
-      await updateGroup(editing.id, { name: form.name, level_label: form.level_label, book: form.book, age_band: form.age_band || null, teacher_id: form.teacher_id || null, evaluation_fields: form.evaluation_fields })
-    } else {
-      await createGroup({
-        academy_id: claims.academyId, school_year_id: year.id,
-        name: form.name, level_label: form.level_label || null, book: form.book || null,
-        age_band: form.age_band || null, teacher_id: form.teacher_id || null, evaluation_fields: form.evaluation_fields,
-      })
+    try {
+      if (editing.id) {
+        await updateGroup(editing.id, { name: form.name, level_label: form.level_label, book: form.book, age_band: form.age_band || null, teacher_id: form.teacher_id || null, evaluation_fields: form.evaluation_fields })
+      } else {
+        await createGroup({
+          academy_id: claims.academyId, school_year_id: year.id,
+          name: form.name, level_label: form.level_label || null, book: form.book || null,
+          age_band: form.age_band || null, teacher_id: form.teacher_id || null, evaluation_fields: form.evaluation_fields,
+        })
+      }
+      setEditing(null); reload(); toast.success('Grupo guardado')
+    } catch (err) {
+      toast.error(err.message || 'No se pudo guardar el grupo')
     }
-    setEditing(null); reload()
   }
 
-  if (!year) return <div className="p-8 text-[var(--color-muted)]">No hay curso activo. Crea y activa uno en "Cursos" primero.</div>
+  if (!year) return (
+    <div className="p-8">
+      <EmptyState title="No hay curso activo"
+        text="Crea y activa un curso escolar para poder crear grupos."
+        actionLabel="Crear curso" onAction={() => navigate('/cursos')} />
+    </div>
+  )
 
   return (
     <div className="p-8">
@@ -92,7 +109,7 @@ export default function GruposPage() {
           <span className="flex justify-end gap-3">
             <button onClick={() => navigate(`/grupos/${r.id}/evaluar`)} className="cursor-pointer font-medium text-[var(--color-primary)]">Evaluar</button>
             <button onClick={() => openEdit(r)} className="text-[var(--color-primary)]">Editar</button>
-            <button onClick={async () => { if (confirm('¿Borrar grupo?')) { await deleteGroup(r.id); reload() } }}
+            <button onClick={async () => { if (confirm('¿Borrar grupo?')) { try { await deleteGroup(r.id); reload(); toast.success('Grupo borrado') } catch (err) { toast.error(err.message || 'No se pudo borrar') } } }}
               className="text-[var(--color-muted)] hover:text-red-400">Borrar</button>
           </span>
         )}
@@ -138,7 +155,26 @@ export default function GruposPage() {
                   )
                 })}
               </div>
-              <button type="button" onClick={addCustom} className="mt-2 text-sm text-[var(--color-primary)]">+ Añadir criterio propio</button>
+              {!customOpen ? (
+                <button type="button" onClick={() => setCustomOpen(true)} className="mt-2 cursor-pointer text-sm text-[var(--color-primary)]">+ Añadir criterio propio</button>
+              ) : (
+                <div className="mt-3 space-y-2 rounded-xl border border-[var(--color-border)] p-3">
+                  <input value={custom.label} onChange={(e) => setCustom({ ...custom, label: e.target.value })} placeholder="Nombre del criterio (p. ej. Cuidado del material)" className="input" />
+                  <div className="flex gap-2">
+                    <select value={custom.type} onChange={(e) => setCustom({ ...custom, type: e.target.value })} className="input w-auto">
+                      <option value="select">Opciones</option>
+                      <option value="number">Número</option>
+                    </select>
+                    {custom.type === 'select' && (
+                      <input value={custom.options} onChange={(e) => setCustom({ ...custom, options: e.target.value })} placeholder="Opciones separadas por comas" className="input flex-1" />
+                    )}
+                  </div>
+                  <div className="flex gap-2">
+                    <button type="button" onClick={addCustom} className="btn-primary">Añadir</button>
+                    <button type="button" onClick={() => setCustomOpen(false)} className="btn-ghost">Cancelar</button>
+                  </div>
+                </div>
+              )}
               {form.evaluation_fields.length > 0 && (
                 <div className="mt-3">
                   <p className="mb-1 text-xs text-[var(--color-muted)]">Criterios activos ({form.evaluation_fields.length}):</p>

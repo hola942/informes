@@ -6,12 +6,14 @@ import { getGroup } from '../lib/groups'
 import { getStudent } from '../lib/students'
 import { getEvaluation, upsertEvaluation } from '../lib/evaluations'
 import { currentTrimester } from '../lib/trimester'
+import { useToast } from '../context/ToastContext'
 
 export default function EvaluacionAlumnoPage() {
   const { groupId, studentId } = useParams()
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const { claims } = useAuth()
+  const toast = useToast()
   const trimester = Number(params.get('t')) || currentTrimester()
 
   const [group, setGroup] = useState(null)
@@ -48,7 +50,10 @@ export default function EvaluacionAlumnoPage() {
         student_id: studentId, group_id: groupId, school_year_id: year.id, trimester,
         teacher_comments: comments, field_values: fieldValues, is_complete: isComplete,
       })
+      toast.success('Evaluación guardada')
       navigate(`/grupos/${groupId}/evaluar`)
+    } catch (err) {
+      toast.error(err.message || 'No se pudo guardar la evaluación')
     } finally {
       setBusy(false)
     }

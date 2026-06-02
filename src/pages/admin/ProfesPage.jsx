@@ -5,15 +5,16 @@ import { listGroups } from '../../lib/groups'
 import { listTeachers, createTeacher, setTeacherActive, listTeacherGroupIds, assignTeacherGroups } from '../../lib/teachers'
 import DataTable from '../../components/ui/DataTable'
 import Modal from '../../components/ui/Modal'
+import { useToast } from '../../context/ToastContext'
 
 export default function ProfesPage() {
   const { claims } = useAuth()
+  const toast = useToast()
   const [teachers, setTeachers] = useState([])
   const [year, setYear] = useState(null)
   const [groups, setGroups] = useState([])
   const [newModal, setNewModal] = useState(false)
   const [form, setForm] = useState({ email: '', fullName: '' })
-  const [msg, setMsg] = useState(null)
   const [assigning, setAssigning] = useState(null) // teacher | null
   const [assignSel, setAssignSel] = useState([])
 
@@ -28,18 +29,17 @@ export default function ProfesPage() {
 
   async function onCreate(e) {
     e.preventDefault()
-    setMsg('Creando…')
     try {
       await createTeacher({ email: form.email, fullName: form.fullName, academyId: claims.academyId })
-      setMsg('Profe creado. Le ha llegado un email para poner su contraseña.')
       setForm({ email: '', fullName: '' }); setNewModal(false); reload()
+      toast.success('Profe creado. Le ha llegado un email para poner su contraseña.')
     } catch (err) {
-      setMsg('Error: ' + (err.message || 'no se pudo crear'))
+      toast.error(err.message || 'No se pudo crear el profe')
     }
   }
 
   async function openAssign(t) {
-    if (!year) { setMsg('No hay curso activo para asignar grupos.'); return }
+    if (!year) { toast.error('No hay curso activo para asignar grupos.'); return }
     setAssigning(t)
     setAssignSel(await listTeacherGroupIds(t.id, year.id))
   }
@@ -47,35 +47,37 @@ export default function ProfesPage() {
     setAssignSel((s) => s.includes(gid) ? s.filter((x) => x !== gid) : [...s, gid])
   }
   async function saveAssign() {
-    await assignTeacherGroups(assigning.id, assignSel, year.id)
-    setAssigning(null); reload()
+    try {
+      await assignTeacherGroups(assigning.id, assignSel, year.id)
+      setAssigning(null); reload(); toast.success('Grupos asignados')
+    } catch (err) {
+      toast.error(err.message || 'No se pudo asignar')
+    }
   }
 
   return (
     <div className="p-8">
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Profesores</h1>
-        <button onClick={() => { setMsg(null); setNewModal(true) }}
+        <button onClick={() => setNewModal(true)}
           className="btn-primary">Nuevo profe</button>
       </div>
-
-      {msg && <p className="mb-4 text-sm text-[var(--color-muted)]">{msg}</p>}
 
       <DataTable
         columns={[
           { key: 'full_name', label: 'Nombre' },
           { key: 'email', label: 'Email' },
           { key: 'is_active', label: 'Estado', render: (r) => r.is_active
-            ? <span className="text-green-300">Activo</span>
+            ? <span className="chip" style={{ background: 'var(--color-pastel-green)' }}>Activo</span>
             : <span className="text-[var(--color-muted)]">Desactivado</span> },
         ]}
         rows={teachers}
         empty="Aún no hay profes."
         actions={(r) => (
           <span className="flex justify-end gap-3">
-            <button onClick={() => openAssign(r)} className="text-[var(--color-primary)]">Asignar grupos</button>
-            <button onClick={async () => { await setTeacherActive(r.id, !r.is_active); reload() }}
-              className="text-[var(--color-muted)] hover:text-white">{r.is_active ? 'Desactivar' : 'Activar'}</button>
+            <button onClick={() => openAssign(r)} className="cursor-pointer text-[var(--color-primary)]">Asignar grupos</button>
+            <button onClick={async () => { try { await setTeacherActive(r.id, !r.is_active); reload(); toast.success(r.is_active ? 'Profe desactivado' : 'Profe activado') } catch (err) { toast.error(err.message || 'No se pudo cambiar el estado') } }}
+              className="cursor-pointer text-[var(--color-muted)] hover:text-[var(--color-text)]">{r.is_active ? 'Desactivar' : 'Activar'}</button>
           </span>
         )}
       />
