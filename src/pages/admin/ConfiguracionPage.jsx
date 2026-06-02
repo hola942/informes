@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
+import { useToast } from '../../context/ToastContext'
 import { getMyAcademy, updateAcademy, uploadLogo } from '../../lib/academy'
 
 const TABS = ['Email', 'Branding', 'Secciones individual', 'Secciones grupal']
 
 export default function ConfiguracionPage() {
   const { claims } = useAuth()
+  const toast = useToast()
   const [tab, setTab] = useState(TABS[0])
   const [academy, setAcademy] = useState(null)
   const [saved, setSaved] = useState(false)
@@ -19,8 +21,13 @@ export default function ConfiguracionPage() {
   function set(patch) { setAcademy((a) => ({ ...a, ...patch })); setSaved(false) }
 
   async function save(fields) {
-    await updateAcademy(academy.id, fields)
-    setSaved(true)
+    try {
+      await updateAcademy(academy.id, fields)
+      setSaved(true)
+      toast.success('Guardado ✓')
+    } catch (e) {
+      toast.error(e.message || 'No se pudo guardar')
+    }
   }
 
   return (
@@ -38,15 +45,15 @@ export default function ConfiguracionPage() {
       {tab === 'Email' && (
         <Section onSave={() => save({
           email_from_name: academy.email_from_name,
-          email_local_part: academy.email_local_part,
+          email_local_part: academy.email_local_part || academy.slug,
           email_reply_to: academy.email_reply_to,
         })} saved={saved}>
-          <Field label="Nombre remitente" value={academy.email_from_name || ''}
-            onChange={(v) => set({ email_from_name: v })} />
-          <Field label="Local-part (academiax@…)" value={academy.email_local_part || academy.slug}
-            onChange={(v) => set({ email_local_part: v })} />
-          <Field label="Reply-to (correo real)" value={academy.email_reply_to || ''}
-            onChange={(v) => set({ email_reply_to: v })} />
+          <Field label="Nombre que verán los padres" value={academy.email_from_name || ''}
+            onChange={(v) => set({ email_from_name: v })}
+            help="Aparece como remitente del correo, p. ej. el nombre de tu academia." />
+          <Field label="Correo de la academia" value={academy.email_reply_to || ''}
+            onChange={(v) => set({ email_reply_to: v })}
+            help="Donde llegarán las respuestas de los padres." />
         </Section>
       )}
 
@@ -98,12 +105,13 @@ function Section({ children, onSave, saved }) {
   )
 }
 
-function Field({ label, value, onChange }) {
+function Field({ label, value, onChange, help }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-sm text-[var(--color-muted)]">{label}</span>
+      <span className="field-label">{label}</span>
       <input value={value} onChange={(e) => onChange(e.target.value)}
         className="input" />
+      {help && <span className="mt-1 block text-xs text-[var(--color-muted)]">{help}</span>}
     </label>
   )
 }
