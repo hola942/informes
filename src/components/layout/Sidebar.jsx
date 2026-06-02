@@ -1,8 +1,9 @@
 import { NavLink } from 'react-router-dom'
-import { GraduationCap, CalendarDays, LayoutGrid, ClipboardList, Users, UserRound, Settings, LogOut } from 'lucide-react'
+import { Home, GraduationCap, CalendarDays, LayoutGrid, ClipboardList, Users, UserRound, Settings, LogOut } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 
 const ITEMS = [
+  { to: '/inicio', label: 'Inicio', roles: ['admin', 'superadmin'], icon: Home },
   { to: '/mis-grupos', label: 'Mis grupos', roles: ['teacher'], icon: GraduationCap },
   { to: '/cursos', label: 'Cursos', roles: ['admin', 'superadmin'], icon: CalendarDays },
   { to: '/grupos', label: 'Grupos', roles: ['admin', 'superadmin'], icon: LayoutGrid },

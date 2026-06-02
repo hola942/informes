@@ -9,6 +9,7 @@ import GruposPage from './pages/admin/GruposPage'
 import AlumnosPage from './pages/admin/AlumnosPage'
 import ProfesPage from './pages/admin/ProfesPage'
 import MisGruposPage from './pages/teacher/MisGruposPage'
+import InicioPage from './pages/InicioPage'
 import EvaluacionesPage from './pages/EvaluacionesPage'
 import GrupoEvaluacionPage from './pages/GrupoEvaluacionPage'
 import EvaluacionAlumnoPage from './pages/EvaluacionAlumnoPage'
@@ -21,6 +22,9 @@ export default function App() {
       <Route path="/login" element={user ? <Navigate to="/" replace /> : <LoginPage />} />
       <Route path="/" element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
         <Route index element={<HomeRedirect role={claims?.role} />} />
+        <Route path="inicio" element={
+          <ProtectedRoute allow={['admin', 'superadmin']}><InicioPage /></ProtectedRoute>
+        } />
         <Route path="configuracion" element={
           <ProtectedRoute allow={['admin', 'superadmin']}><ConfiguracionPage /></ProtectedRoute>
         } />
@@ -54,7 +58,7 @@ export default function App() {
 }
 
 function HomeRedirect({ role }) {
-  if (role === 'admin' || role === 'superadmin') return <Navigate to="/configuracion" replace />
+  if (role === 'admin' || role === 'superadmin') return <Navigate to="/inicio" replace />
   if (role === 'teacher') return <Navigate to="/mis-grupos" replace />
   return <div className="p-8">Bienvenido.</div>
 }
